@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sự Tiến Hóa của Hợp Tác</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Neutrals with Strategic Accents (bg-gray-50, text-gray-800, text-blue-600, text-red-600, text-green-600) -->
+    <!-- Application Structure Plan: Một SPA tương tác theo chủ đề. 1. Giới thiệu. 2. Ma trận Trả thưởng Tương tác để giải thích Thế lưỡng nan. 3. Giải đấu Giả lập Tương tác (Chart.js) để *chứng minh* hiệu quả của chiến lược. 4. Các phần tĩnh cho Quy tắc, Tư duy, Cạm bẫy hệ thống. 5. Kết luận với "Generous T4T". Cấu trúc này được thiết kế như một *trải nghiệm* để giảng dạy các khái niệm, thay vì một báo cáo tĩnh. -->
+    <!-- Visualization & Content Choices:
+        - Ma trận Trả thưởng (2.0): Mục tiêu: Thông báo/Tương tác. Phương pháp: Lưới HTML/CSS + JS cập nhật. Tương tác: Người dùng chọn, JS hiển thị kết quả. Cơ sở: Dạy về "cái bẫy" cốt lõi một cách tương tác.
+        - Giải đấu Chiến lược (3.0): Mục tiêu: So sánh/Thay đổi. Phương pháp: Biểu đồ đường (Chart.js/Canvas). Tương tác: Người dùng chọn 2 chiến lược, JS mô phỏng 10 vòng, biểu đồ cập nhật động. Cơ sở: Cách hiệu quả nhất để *chứng minh* chiến lược nào thắng và tại sao.
+        - 4 Quy tắc (3.0): Mục tiêu: Tổ chức. Phương pháp: HTML/CSS (Lưới Tailwind) + Biểu tượng Unicode. Cơ sở: Trình bày rõ ràng, dễ quét.
+        - Các Tư duy (4.0): Mục tiêu: So sánh. Phương pháp: HTML/CSS (Tailwind flex) + Biểu tượng Unicode. Cơ sở: Tương phản trực quan đơn giản.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        .payoff-cell {
+            transition: all 0.3s ease;
+        }
+        .selected-choice {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+        }
+        .result-cell {
+            border: 4px solid;
+            transition: all 0.3s ease;
+        }
+        .payoff-coop { --tw-text-opacity: 1; color: rgba(37, 99, 235, var(--tw-text-opacity)); }
+        .payoff-defect { --tw-text-opacity: 1; color: rgba(220, 38, 38, var(--tw-text-opacity)); }
+        .payoff-neutral { --tw-text-opacity: 1; color: rgba(55, 65, 81, var(--tw-text-opacity)); }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header class="bg-white shadow-md">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <h1 class="text-4xl font-bold text-blue-800">Sự Tiến Hóa của Hợp Tác</h1>
+            <p class="text-lg text-gray-600 mt-2">Một phân tích tương tác qua lăng kính Lý thuyết trò chơi</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-10 space-y-12">
+
+        <section id="intro" class="bg-white p-8 rounded-lg shadow-lg">
+            <h2 class="text-3xl font-bold text-blue-700 mb-4">Tại sao Hợp tác lại quan trọng?</h2>
+            <p class="text-lg leading-relaxed">
+                Lý thuyết trò chơi không chỉ là một khái niệm học thuật. Nó là một công cụ thiết yếu để phân tích các quyết định trong kinh doanh, chính trị và cuộc sống hàng ngày. Hiểu được động lực thúc đẩy hợp tác hay đối đầu cho phép chúng ta điều hướng các tương tác phức tạp để đạt được kết quả tốt nhất. Ứng dụng này sẽ khám phá lý do tại sao <strong class="text-green-700">hợp tác</strong>, về lâu dài, lại là chiến lược vượt trội so với <strong class="text-red-700">đối đầu</strong>.
+            </p>
+            <!-- Thêm hình ảnh minh họa 16:9 -->
+             <div class="my-6">
+                <img src="https://placehold.co/960x540/EBF2FF/00449E?text=Minh+Họa+Lý+Thuyết+Trò+Chơi"
+                     alt="Hình minh họa trừu tượng về lý thuyết trò chơi hoặc hợp tác"
+                     class="w-full h-auto rounded-lg object-cover shadow-md"
+                     onerror="this.onerror=null; this.src='<a href='https://postimg.cc/PpGFCgVG' target='_blank'><img src='https://i.postimg.cc/4dnCSZz3/Whisk-cf1dbe1d4dbeb64a1e64ecc3e7c85598dr.jpg' border='0' alt='Whisk-cf1dbe1d4dbeb64a1e64ecc3e7c85598dr'></a>';"
+                >
+            </div>
+        </section>
+
+        <section id="dilemma" class="bg-white p-8 rounded-lg shadow-lg">
+            <h2 class="text-3xl font-bold text-blue-700 mb-6 text-center">1. Thế Lưỡng Nan của Tù Nhân</h2>
+            <p class="text-lg text-center max-w-3xl mx-auto mb-8">
+                Đây là mô hình cơ bản minh họa sự căng thẳng giữa lợi ích cá nhân và lợi ích tập thể. Hãy tự mình thử: bạn là <span class="text-blue-600 font-semibold">Người chơi A</span>. Chọn hành động của bạn và hành động của đối thủ để xem kết quả trả thưởng ("đồng vàng") là gì.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h3 class="text-xl font-semibold text-center mb-4">Chọn hành động của bạn:</h3>
+                    <div class="flex justify-center gap-4 mb-6">
+                        <button id="player-coop" onclick="selectChoice('player', 'coop')" class="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition-all">
+                            Hợp tác (Im lặng)
+                        </button>
+                        <button id="player-defect" onclick="selectChoice('player', 'defect')" class="px-6 py-3 bg-red-600 text-white font-semibold rounded-lg shadow-md hover:bg-red-700 transition-all">
+                            Phản bội (Tố cáo)
+                        </button>
+                    </div>
+                    <h3 class="text-xl font-semibold text-center mb-4">Chọn hành động của đối thủ:</h3>
+                    <div class="flex justify-center gap-4">
+                        <button id="opponent-coop" onclick="selectChoice('opponent', 'coop')" class="px-4 py-2 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-gray-300 transition-all">
+                            Hợp tác
+                        </button>
+                        <button id="opponent-defect" onclick="selectChoice('opponent', 'defect')" class="px-4 py-2 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-gray-300 transition-all">
+                            Phản bội
+                        </button>
+                    </div>
+                </div>
+
+                <div class="border-4 border-gray-300 rounded-lg overflow-hidden">
+                    <div class="grid grid-cols-3">
+                        <div class="p-4"></div>
+                        <div class="p-4 bg-gray-200 text-center font-bold">Đối thủ Hợp tác</div>
+                        <div class="p-4 bg-gray-200 text-center font-bold">Đối thủ Phản bội</div>
+
+                        <div class="p-4 bg-gray-200 text-center font-bold self-center">Bạn Hợp tác</div>
+                        <div id="cell-coop-coop" class="payoff-cell p-6 text-center border-l border-b border-gray-300">
+                            <span class="block text-lg font-semibold text-blue-600">Bạn: 3 Vàng</span>
+                            <span class="block text-lg font-semibold text-blue-600">Họ: 3 Vàng</span>
+                        </div>
+                        <div id="cell-coop-defect" class="payoff-cell p-6 text-center border-l border-b border-gray-300">
+                            <span class="block text-lg font-semibold text-red-700">Bạn: 0 Vàng</span>
+                            <span class="block text-lg font-semibold text-green-600">Họ: 5 Vàng</span>
+                        </div>
+
+                        <div class="p-4 bg-gray-200 text-center font-bold self-center">Bạn Phản bội</div>
+                        <div id="cell-defect-coop" class="payoff-cell p-6 text-center border-l border-gray-300">
+                            <span class="block text-lg font-semibold text-green-600">Bạn: 5 Vàng</span>
+                            <span class="block text-lg font-semibold text-red-700">Họ: 0 Vàng</span>
+                        </div>
+                        <div id="cell-defect-defect" class="payoff-cell p-6 text-center border-l border-gray-300">
+                            <span class="block text-lg font-semibold text-red-600">Bạn: 1 Vàng</span>
+                            <span class="block text-lg font-semibold text-red-600">Họ: 1 Vàng</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="dilemma-explanation" class="mt-10 p-6 bg-yellow-50 border border-yellow-300 rounded-lg">
+                <h3 class="text-2xl font-bold text-yellow-800 mb-3">Cái Bẫy Chết Người</h3>
+                <p class="text-lg text-yellow-900 leading-relaxed">
+                    Bạn thấy chứ? Nếu chơi một ván duy nhất, <strong class="font-semibold">Phản bội</strong> luôn có vẻ là lựa chọn tốt nhất cho cá nhân bạn.
+                    <br>
+                    • Nếu đối thủ Hợp tác, bạn Phản bội để được 5 vàng (thay vì 3).
+                    <br>
+                    • Nếu đối thủ Phản bội, bạn cũng Phản bội để được 1 vàng (thay vì 0).
+                    <br><br>
+                    Nhưng trong cuộc sống, các trò chơi được <strong class="font-semibold">lặp lại</strong>. Khi bạn phản bội, đối thủ sẽ trả đũa. Cả hai sẽ nhanh chóng rơi vào vòng xoáy Phản bội lẫn nhau, và cả hai đều bị kẹt ở mức 1 vàng. Đây là kết quả tệ nhất, trong khi cả hai đã có thể nhận được 3 vàng nếu tin tưởng nhau.
+                </p>
+            </div>
+        </section>
+
+        <section id="tournament" class="bg-white p-8 rounded-lg shadow-lg">
+            <h2 class="text-3xl font-bold text-blue-700 mb-6 text-center">2. Giải Đấu Chiến Lược</h2>
+            <p class="text-lg text-center max-w-3xl mx-auto mb-8">
+                Trong một giải đấu máy tính nổi tiếng, các chiến lược khác nhau đã thi đấu với nhau hàng trăm vòng. Hãy mô phỏng giải đấu của riêng bạn! Chọn hai chiến lược và xem chiến lược nào chiến thắng sau 10 vòng.
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-4 mb-8">
+                <div>
+                    <label for="strategy1" class="block text-sm font-medium text-gray-700">Chiến lược 1 (Xanh)</label>
+                    <select id="strategy1" class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                        <option value="titForTat">Tit for Tat (Ăn Miếng Trả Miếng)</option>
+                        <option value="generousTitForTat">Generous Tit for Tat (Hào Phóng)</option>
+                        <option value="friedman">Friedman (Không khoan dung)</option>
+                        <option value="joss">Joss (Kẻ khốn lén lút)</option>
+                        <option value="alwaysDefect">Luôn Phản Bội</option>
+                        <option value="alwaysCooperate">Luôn Hợp Tác</option>
+                    </select>
+                </div>
+                <div class="self-end text-2xl font-bold p-2">VS</div>
+                <div>
+                    <label for="strategy2" class="block text-sm font-medium text-gray-700">Chiến lược 2 (Đỏ)</label>
+                    <select id="strategy2" class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                        <option value="titForTat">Tit for Tat (Ăn Miếng Trả Miếng)</option>
+                        <option value="generousTitForTat">Generous Tit for Tat (Hào Phóng)</option>
+                        <option value="friedman">Friedman (Không khoan dung)</option>
+                        <option value="joss" selected>Joss (Kẻ khốn lén lút)</option>
+                        <option value="alwaysDefect">Luôn Phản Bội</option>
+                        <option value="alwaysCooperate">Luôn Hợp Tác</option>
+                    </select>
+                </div>
+                <button id="run-simulation" onclick="runSimulation()" class="self-end px-8 py-2 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition-all">
+                    Thi Đấu!
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-2xl font-semibold text-center mb-4">Tổng Điểm Theo Thời Gian</h3>
+                    <div class="chart-container">
+                        <canvas id="simulationChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-semibold text-center mb-4">Nhật Ký Trận Đấu</h3>
+                    <div id="simulation-log" class="h-80 w-full bg-gray-900 text-white font-mono text-sm p-4 rounded-lg overflow-y-auto">
+                        Hãy chọn 2 chiến lược và nhấn "Thi Đấu" để xem kết quả.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="rules" class="bg-white p-8 rounded-lg shadow-lg">
+            <h2 class="text-3xl font-bold text-blue-700 mb-8 text-center">3. Bốn Quy Tắc Vàng của Hợp Tác</h2>
+            <p class="text-lg text-center max-w-3xl mx-auto mb-8">
+                Từ các chiến lược hàng đầu trong giải đấu (như "Tit for Tat"), các nhà nghiên cứu đã đúc kết được bốn quy tắc vàng để hợp tác thành công.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-blue-50 p-6 rounded-lg border border-blue-200 text-center">
+                    <span class="text-5xl">😊</span>
+                    <h3 class="text-2xl font-bold text-blue-800 mt-4 mb-2">1. Hãy Tử Tế</h3>
+                    <p class="text-md text-blue-900">Luôn bắt đầu một mối quan hệ bằng cách hợp tác. Phát tín hiệu thiện chí.</p>
+                </div>
+                <div class="bg-red-50 p-6 rounded-lg border border-red-200 text-center">
+                    <span class="text-5xl">😠</span>
+                    <h3 class="text-2xl font-bold text-red-800 mt-4 mb-2">2. Hãy Biết Trả Đũa</h3>
+                    <p class="text-md text-red-900">Đáp trả ngay lập tức nếu bị làm hại. Dạy cho đối phương rằng bạn không dễ bị lợi dụng.</p>
+                </div>
+                <div class="bg-green-50 p-6 rounded-lg border border-green-200 text-center">
+                    <span class="text-5xl">🤗</span>
+                    <h3 class="text-2xl font-bold text-green-800 mt-4 mb-2">3. Hãy Biết Tha Thứ</h3>
+                    <p class="text-md text-green-900">Sau khi trả đũa, hãy quay lại hợp tác. Đừng giữ mối hận thù, vì nó kéo cả hai đi xuống.</p>
+                </div>
+                <div class="bg-gray-100 p-6 rounded-lg border border-gray-300 text-center">
+                    <span class="text-5xl">📜</span>
+                    <h3 class="text-2xl font-bold text-gray-800 mt-4 mb-2">4. Hãy Rõ Ràng</h3>
+                    <p class="text-md text-gray-900">Sử dụng một chiến lược đơn giản và dễ đoán để đối thủ có thể tin tưởng và hợp tác.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="mindset" class="bg-white p-8 rounded-lg shadow-lg">
+            <h2 class="text-3xl font-bold text-blue-700 mb-8 text-center">4. Khung Tư Duy Chiến Lược</h2>
+            <p class="text-lg text-center max-w-3xl mx-auto mb-8">
+                Chiến lược bạn chọn phản ánh niềm tin của bạn về thế giới. Đây là sai lầm chiến lược phổ biến nhất:
+            </p>
+            <div class="flex flex-col md:flex-row gap-8">
+                <div class="flex-1 p-6 bg-red-50 border-4 border-red-200 rounded-lg">
+                    <h3 class="text-2xl font-bold text-red-700 text-center mb-4">🚫 Tư Duy Tổng Bằng Không (Win-Lose)</h3>
+                    <p class="text-lg text-red-900">
+                        <strong>Niềm tin:</strong> "Chiếc bánh là cố định." Thắng lợi của tôi phải là thất bại của bạn.
+                    </p>
+                    <p class="text-lg text-red-900 mt-2">
+                        <strong>Kết quả:</strong> Thúc đẩy đối đầu, mất lòng tin, và cuối cùng là hủy hoại giá trị. Đây là "tư duy của kẻ thua cuộc".
+                    </p>
+                </div>
+                <div class="flex-1 p-6 bg-green-50 border-4 border-green-200 rounded-lg">
+                    <h3 class="text-2xl font-bold text-green-700 text-center mb-4">📈 Tư Duy Tổng Khác Không (Win-Win)</h3>
+                    <p class="text-lg text-green-900">
+                        <strong>Niềm tin:</strong> "Chúng ta có thể cùng nhau làm chiếc bánh lớn hơn." Cả hai bên đều có thể cùng thắng.
+                    </p>
+                    <p class="text-lg text-green-900 mt-2">
+                        <strong>Kết quả:</strong> Thúc đẩy hợp tác, tin tưởng và thịnh vượng chung. Đây là bản chất của hầu hết các tương tác kinh tế.
+                    </p>
+                </div>
+            </div>
+            <!-- Thêm khung trống cho hình minh họa -->
+            <div class="my-8 border border-dashed border-gray-400 rounded-lg p-8 min-h-[200px] flex items-center justify-center text-gray-500">
+                Khung trống để chèn hình minh họa
+            </div>
+            <p class="text-xl text-center font-semibold text-gray-700 mt-8 max-w-3xl mx-auto">
+                Sai lầm chết người là áp dụng "tư duy tổng bằng không" vào một tình huống "tổng khác không".
+            </p>
+        </section>
+
+        <section id="conclusion" class="bg-blue-800 text-white p-10 rounded-lg shadow-lg">
+            <h2 class="text-3xl font-bold mb-6 text-center">5. Kết Luận: Chiến Lược Tối Ưu cho Thế Giới Thực</h2>
+            <p class="text-xl text-center text-blue-100 max-w-3xl mx-auto mb-8">
+                Trong thế giới thực, "sự phản bội" có thể chỉ là do hiểu lầm. Một chiến lược "Tit for Tat" nghiêm ngặt có thể rơi vào vòng xoáy trả đũa vô tận chỉ vì một lỗi duy nhất.
+            </p>
+            <div class="bg-white text-gray-800 p-8 rounded-lg max-w-2xl mx-auto text-center">
+                <h3 class="text-2xl font-bold text-blue-700 mb-3">"Generous Tit for Tat" (Hào Phóng)</h3>
+                <p class="text-lg leading-relaxed">
+                    Đây là phiên bản nâng cấp: nó hoạt động giống như "Tit for Tat", nhưng có <strong class="text-green-700">thêm 10% cơ hội tha thứ</strong> (tức là Hợp tác) ngay cả khi đối thủ vừa Phản bội.
+                </p>
+                <p class="text-lg leading-relaxed mt-4">
+                    Sự tha thứ bổ sung này hoạt động như một cơ chế "sửa lỗi", giúp phá vỡ các chu kỳ xung đột ngẫu nhiên và làm cho sự hợp tác trở nên <strong class="text-blue-700">kiên cường và bền bỉ hơn</strong>.
+                </p>
+            </div>
+            <p class="text-xl text-center text-blue-100 font-semibold mt-8 max-w-3xl mx-auto">
+                Bằng cách tử tế, rõ ràng, nhưng cũng biết tha thứ và trả đũa một cách có nguyên tắc, chúng ta có thể thoát khỏi "tư duy của kẻ thua cuộc" và cùng nhau xây dựng sự thịnh vượng.
+            </p>
+        </section>
+    </main>
+
+    <footer class="text-center py-6 bg-gray-100 mt-12">
+        <p class="text-gray-600">Dựa trên nội dung "Sự Tiến Hóa của Hợp Tác: Một Phân Tích Qua Lăng Kính Lý Thuyết Trò Chơi".</p>
+    </footer>
+
+    <script>
+        let playerChoice = 'coop';
+        let opponentChoice = 'coop';
+        let simulationChart;
+
+        const payoffs = {
+            'coop-coop': { player: 3, opponent: 3, cell: 'cell-coop-coop', color: 'border-blue-500' },
+            'coop-defect': { player: 0, opponent: 5, cell: 'cell-coop-defect', color: 'border-red-500' },
+            'defect-coop': { player: 5, opponent: 0, cell: 'cell-defect-coop', color: 'border-green-500' },
+            'defect-defect': { player: 1, opponent: 1, cell: 'cell-defect-defect', color: 'border-red-700' }
+        };
+
+        const strategyNames = {
+            'titForTat': 'Tit for Tat',
+            'generousTitForTat': 'Generous T4T',
+            'friedman': 'Friedman',
+            'joss': 'Joss',
+            'alwaysDefect': 'Luôn Phản Bội',
+            'alwaysCooperate': 'Luôn Hợp Tác'
+        };
+
+        function selectChoice(user, choice) {
+            if (user === 'player') {
+                playerChoice = choice;
+                document.getElementById('player-coop').classList.toggle('selected-choice', choice === 'coop');
+                document.getElementById('player-defect').classList.toggle('selected-choice', choice === 'defect');
+            } else {
+                opponentChoice = choice;
+                document.getElementById('opponent-coop').classList.toggle('selected-choice', choice === 'coop');
+                document.getElementById('opponent-defect').classList.toggle('selected-choice', choice === 'defect');
+            }
+            updatePayoffMatrix();
+        }
+
+        function updatePayoffMatrix() {
+            Object.values(payoffs).forEach(p => {
+                document.getElementById(p.cell).classList.remove('border-blue-500', 'border-red-500', 'border-green-500', 'border-red-700', 'result-cell');
+            });
+
+            const resultKey = `${playerChoice}-${opponentChoice}`;
+            const result = payoffs[resultKey];
+            if (result) {
+                const cell = document.getElementById(result.cell);
+                cell.classList.add(result.color, 'result-cell');
+            }
+        }
+
+        function getStrategyMove(strategy, historySelf, historyOpponent) {
+            const lastOpponentMove = historyOpponent.length > 0 ? historyOpponent[historyOpponent.length - 1] : 'coop';
+
+            switch (strategy) {
+                case 'titForTat':
+                    return historyOpponent.length === 0 ? 'coop' : lastOpponentMove;
+
+                case 'generousTitForTat':
+                    if (historyOpponent.length === 0) return 'coop';
+                    if (lastOpponentMove === 'coop') return 'coop';
+                    return Math.random() < 0.1 ? 'coop' : 'defect';
+
+                case 'friedman':
+                    if (historyOpponent.includes('defect')) return 'defect';
+                    return 'coop';
+
+                case 'joss':
+                    if (historyOpponent.length === 0) return 'coop';
+                    if (Math.random() < 0.1) return 'defect';
+                    return lastOpponentMove;
+
+                case 'alwaysDefect':
+                    return 'defect';
+
+                case 'alwaysCooperate':
+                    return 'coop';
+
+                default:
+                    return 'coop';
+            }
+        }
+
+        function runSimulation() {
+            const strategy1 = document.getElementById('strategy1').value;
+            const strategy2 = document.getElementById('strategy2').value;
+            const logElement = document.getElementById('simulation-log');
+
+            let history1 = [];
+            let history2 = [];
+            let score1 = 0;
+            let score2 = 0;
+            let chartData1 = [0];
+            let chartData2 = [0];
+            let logHTML = '';
+
+            const str1Name = strategyNames[strategy1];
+            const str2Name = strategyNames[strategy2];
+
+            logHTML += `<p class="text-white">Bắt đầu trận đấu: <span class="text-blue-400">${str1Name}</span> vs <span class="text-red-400">${str2Name}</span></p><hr class="my-2 border-gray-600">`;
+
+            for (let i = 0; i < 10; i++) {
+                const move1 = getStrategyMove(strategy1, history1, history2);
+                const move2 = getStrategyMove(strategy2, history2, history1);
+
+                const resultKey = `${move1}-${move2}`;
+                const roundPayoff = payoffs[resultKey];
+
+                score1 += roundPayoff.player;
+                score2 += roundPayoff.opponent;
+
+                history1.push(move1);
+                history2.push(move2);
+
+                chartData1.push(score1);
+                chartData2.push(score2);
+
+                const move1Color = move1 === 'coop' ? 'text-blue-400' : 'text-red-400';
+                const move2Color = move2 === 'coop' ? 'text-blue-400' : 'text-red-400';
+
+                logHTML += `<p><span class="text-gray-400">Vòng ${i + 1}:</span><br>`;
+                logHTML += `  <span class="text-blue-400">${str1Name}</span>: <span class="${move1Color}">${move1 === 'coop' ? 'Hợp tác' : 'Phản bội'}</span> (+${roundPayoff.player})<br>`;
+                logHTML += `  <span class="text-red-400">${str2Name}</span>: <span class="${move2Color}">${move2 === 'coop' ? 'Hợp tác' : 'Phản bội'}</span> (+${roundPayoff.opponent})<br>`;
+                logHTML += `  <span class="text-yellow-400">Tỷ số: ${score1} - ${score2}</span></p>`;
+            }
+
+            logHTML += `<hr class="my-2 border-gray-600"><p class="text-white font-bold">Kết quả cuối cùng: <span class="text-blue-400">${str1Name} (${score1})</span> - <span class="text-red-400">${str2Name} (${score2})</span></p>`;
+            logElement.innerHTML = logHTML;
+            logElement.scrollTop = logElement.scrollHeight;
+
+            updateChart(chartData1, chartData2, str1Name, str2Name);
+        }
+
+        function updateChart(data1, data2, label1, label2) {
+            const labels = Array.from(Array(11).keys()).map(i => `Vòng ${i}`);
+            simulationChart.data.labels = labels;
+            simulationChart.data.datasets[0].data = data1;
+            simulationChart.data.datasets[0].label = label1;
+            simulationChart.data.datasets[1].data = data2;
+            simulationChart.data.datasets[1].label = label2;
+            simulationChart.update();
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('simulationChart').getContext('2d');
+            simulationChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Vòng 0', 'Vòng 1', 'Vòng 2', 'Vòng 3', 'Vòng 4', 'Vòng 5', 'Vòng 6', 'Vòng 7', 'Vòng 8', 'Vòng 9', 'Vòng 10'],
+                    datasets: [
+                        {
+                            label: 'Chiến lược 1',
+                            data: [0],
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.1
+                        },
+                        {
+                            label: 'Chiến lược 2',
+                            data: [0],
+                            borderColor: 'rgba(220, 38, 38, 1)',
+                            backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                            fill: true,
+                            tension: 0.1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Tổng Điểm'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Vòng Đấu'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.onload = () => {
+            updatePayoffMatrix();
+            initChart();
+            runSimulation();
+        };
+
+    </script>
+</body>
+</html>
+
